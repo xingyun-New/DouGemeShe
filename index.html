@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <title>山海灵蛇 - 抖音小游戏原型</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./styles.css?v=lobby-polish-20260427-2" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero-panel">
+        <div>
+          <p class="eyebrow">抖音小游戏原型</p>
+          <h1>山海灵蛇</h1>
+          <p class="subtitle">吞噬灵气，解锁秘境，收集山海灵蛇。</p>
+        </div>
+        <div class="stats-strip">
+          <div>
+            <span>灵气</span>
+            <strong id="spiritTotal">0</strong>
+          </div>
+          <div>
+            <span>最高分</span>
+            <strong id="bestScore">0</strong>
+          </div>
+          <div>
+            <span>图鉴</span>
+            <strong id="collectionProgress">0/3</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-layout">
+        <section id="gameView" class="game-view">
+          <section class="canvas-card">
+            <canvas id="gameCanvas" width="900" height="600" aria-label="山海灵蛇游戏画布"></canvas>
+            <div class="touch-pad">
+              <button data-dir="up">上</button>
+              <div>
+                <button data-dir="left">左</button>
+                <button data-dir="down">下</button>
+                <button data-dir="right">右</button>
+              </div>
+            </div>
+          </section>
+          <div class="ingame-hud" id="ingameHud">
+            <div class="ingame-stat"><span>得分</span><strong id="ingameScore">0</strong></div>
+            <div class="ingame-stat"><span>倒计时</span><strong id="ingameTimer">0</strong></div>
+            <div class="ingame-stat"><span>连击</span><strong id="ingameCombo">0</strong></div>
+            <button id="ingamePauseButton" class="ghost-button">暂停</button>
+          </div>
+        </section>
+
+        <section id="lobbyView" class="lobby-view">
+          <div class="lobby-top panel-card">
+            <div class="mode-switch">
+              <button id="levelModeButton" class="select-card active">闯关模式</button>
+              <button id="endlessModeButton" class="select-card">无限模式</button>
+            </div>
+            <dl class="run-stats">
+              <div><dt>得分</dt><dd id="score">0</dd></div>
+              <div><dt>连击</dt><dd id="combo">0</dd></div>
+              <div><dt>长度</dt><dd id="length">3</dd></div>
+              <div><dt>倒计时</dt><dd id="timer">0</dd></div>
+            </dl>
+            <div class="goal-box">
+              <strong id="levelName">第1关 青丘初醒</strong>
+              <span id="sceneName">青丘竹林</span>
+              <span id="goalText">目标：吃豆 0/10，分数 0/140</span>
+            </div>
+            <button id="startButtonInline" class="primary-button lobby-start-inline">开始游戏</button>
+          </div>
+
+          <section class="lobby-rail" aria-label="快捷卡片">
+            <article class="panel-card lobby-snap-card">
+              <h3>当前挑战</h3>
+              <p id="lobbySummary">选择关卡和灵蛇后开始修行。</p>
+              <button data-open-panel="levels" class="ghost-button">调整关卡</button>
+            </article>
+            <article class="panel-card lobby-snap-card">
+              <h3>灵蛇与秘境</h3>
+              <p>选择克制地形的灵蛇，挑战更高得分。</p>
+              <div class="lobby-mini-actions">
+                <button data-open-panel="snakes" class="ghost-button">灵蛇</button>
+                <button data-open-panel="scenes" class="ghost-button">秘境</button>
+              </div>
+            </article>
+            <article class="panel-card lobby-snap-card">
+              <h3>成长系统</h3>
+              <p>查看豆子效果、任务与排行榜，规划本局目标。</p>
+              <div class="lobby-mini-actions">
+                <button data-open-panel="beans" class="ghost-button">豆子</button>
+                <button data-open-panel="rank" class="ghost-button">排行</button>
+              </div>
+            </article>
+          </section>
+
+          <section class="panel-card lobby-utility-row">
+            <button id="pauseButton" class="ghost-button lobby-hidden-control">暂停</button>
+            <button id="muteButton" class="ghost-button">静音：关</button>
+            <button id="drawButton" class="ad-button">抽碎片</button>
+            <button id="secretButton" class="ad-button">限时秘境</button>
+          </section>
+
+          <button id="startButton" class="primary-button lobby-start-button">开始游戏</button>
+
+          <div class="lobby-panel-depot" aria-hidden="true">
+            <div class="panel-card feature-panel" data-panel="levels">
+              <h2>关卡选择</h2>
+              <div id="levelList" class="level-list"></div>
+            </div>
+            <div class="panel-card feature-panel" data-panel="snakes">
+              <h2>灵蛇选择</h2>
+              <div id="snakeList" class="card-grid"></div>
+            </div>
+            <div class="panel-card feature-panel" data-panel="scenes">
+              <h2>秘境场景</h2>
+              <div id="sceneList" class="card-grid"></div>
+            </div>
+            <div class="panel-card bean-guide-card feature-panel" data-panel="beans">
+              <h2>功能豆</h2>
+              <div class="bean-guide">
+                <span><b>气</b>灵气豆</span>
+                <span><b>金</b>金币豆</span>
+                <span><b>草</b>加速成长</span>
+                <span><b>丹</b>高分爆裂</span>
+                <span><b>冰</b>减速控蛇</span>
+                <span><b>雷</b>清障</span>
+                <span><b>毒</b>扣分变短</span>
+                <span><b>门</b>传送</span>
+              </div>
+            </div>
+            <div class="panel-card feature-panel" data-panel="rank">
+              <h2>分数排行榜</h2>
+              <ol id="leaderboardList" class="leaderboard-list"></ol>
+            </div>
+            <div class="panel-card task-panel" data-panel="tasks">
+              <h2>每日任务</h2>
+              <ul id="taskList" class="task-list"></ul>
+              <ul id="dailyList" class="task-list"></ul>
+              <ul id="achievementList" class="task-list"></ul>
+            </div>
+            <div class="panel-card ad-panel" data-panel="ads">
+              <h2>激励广告模拟</h2>
+              <button id="reviveButton" class="ad-button" disabled>看广告复活</button>
+              <button id="doubleButton" class="ad-button" disabled>看广告双倍灵气</button>
+            </div>
+          </div>
+
+          <nav class="bottom-menu" aria-label="功能菜单">
+            <button data-open-panel="levels">关卡</button>
+            <button data-open-panel="snakes">灵蛇</button>
+            <button data-open-panel="scenes">秘境</button>
+            <button data-open-panel="tasks">任务</button>
+            <button data-open-panel="rank">排行</button>
+          </nav>
+        </section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div id="featureModal" class="modal feature-modal" aria-hidden="true">
+      <div class="modal-card feature-modal-card">
+        <button id="featureCloseButton" class="modal-close" aria-label="关闭">×</button>
+        <div id="featureModalContent"></div>
+      </div>
+    </div>
+
+    <div id="settlementModal" class="modal" aria-hidden="true">
+      <div class="modal-card settlement-card">
+        <p class="eyebrow" id="settlementKicker">关卡结算</p>
+        <h2 id="settlementTitle">通关结算</h2>
+        <div id="settlementStars" class="stars">☆☆☆</div>
+        <dl class="settlement-stats">
+          <div><dt>得分</dt><dd id="settlementScore">0</dd></div>
+          <div><dt>吃豆</dt><dd id="settlementBeans">0</dd></div>
+          <div><dt>用时</dt><dd id="settlementTime">0秒</dd></div>
+          <div><dt>奖励</dt><dd id="settlementReward">0灵气</dd></div>
+        </dl>
+        <p id="settlementMessage" class="settlement-message">继续修行，解锁下一关。</p>
+        <button id="nextLevelButton" class="primary-button">下一关</button>
+        <button id="retryButton" class="ghost-button">重玩本关</button>
+        <button id="settlementDoubleButton" class="ad-button">看广告双倍奖励</button>
+      </div>
+    </div>
+
+    <div id="difficultyModal" class="modal" aria-hidden="true">
+      <div class="modal-card difficulty-modal-card">
+        <p class="eyebrow">选择难度</p>
+        <h2>无限修行 · 难度选择</h2>
+        <p class="difficulty-desc" id="difficultyDesc">难度越高，障碍越多，速度越快，结算分数加成越大。</p>
+        <div class="difficulty-options" id="difficultyOptions">
+          <button class="diff-option" data-diff="easy">
+            <strong>入门</strong>
+            <span>初入山海</span>
+            <span>6障碍 · 1x加成</span>
+          </button>
+          <button class="diff-option active" data-diff="normal">
+            <strong>普通</strong>
+            <span>小有所成</span>
+            <span>14障碍 · 1.2x加成</span>
+          </button>
+          <button class="diff-option" data-diff="hard">
+            <strong>困难</strong>
+            <span>炉火纯青</span>
+            <span>22障碍 · 1.5x加成</span>
+          </button>
+          <button class="diff-option" data-diff="expert">
+            <strong>大师</strong>
+            <span>登峰造极</span>
+            <span>32障碍 · 2x加成</span>
+          </button>
+          <button class="diff-option" data-diff="master">
+            <strong>极限</strong>
+            <span>万象归一</span>
+            <span>44障碍 · 3x加成</span>
+          </button>
+        </div>
+        <button id="confirmDifficulty" class="primary-button">确认开始</button>
+      </div>
+    </div>
+
+    <div id="adModal" class="modal" aria-hidden="true">
+      <div class="modal-card">
+        <p class="eyebrow">观看激励视频</p>
+        <h2 id="adTitle">观看激励视频</h2>
+        <p id="adDescription">模拟抖音激励视频，完成后获得奖励。</p>
+        <div class="ad-orb" id="adCountdown">3</div>
+        <button id="completeAdButton" class="primary-button" disabled>完成观看</button>
+      </div>
+    </div>
+
+    <div id="onboardingTip" class="onboarding-tip" aria-live="polite"></div>
+    <script type="module" src="./src/main.js?v=lobby-polish-20260427-2"></script>
+  </body>
+</html>
